@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Registration Form (jQuery)</title>
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        /* --- CSS Reset & Variables --- */
+        :root {
+            --primary-color: #4a90e2;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --text-color: #333;
+            --bg-color: #f0f2f5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* --- Container Styling --- */
+        .container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--text-color);
+        }
+
+        /* --- Form Group Styling --- */
+        .form-group { margin-bottom: 20px; position: relative; }
+
+        .form-group label {
+            display: block; margin-bottom: 8px; font-weight: 600; color: #555;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group input[type="password"] {
+            width: 100%; padding: 12px; border: 2px solid #ddd;
+            border-radius: 6px; font-size: 16px; transition: all 0.3s ease; outline: none;
+        }
+
+        /* Remember Me Checkbox Styling */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            transform: scale(1.2);
+        }
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        /* --- Dynamic Validation Classes --- */
+        .form-group input:not([type="checkbox"]):focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(74, 144, 226, 0.2);
+        }
+
+        .form-group input.success {
+            border-color: var(--success-color);
+            background-color: #f0fff4;
+        }
+
+        .form-group input.error {
+            border-color: var(--error-color);
+            background-color: #fff5f5;
+        }
+
+        /* Error Message Styling */
+        .form-group small {
+            color: var(--error-color);
+            position: absolute; bottom: -20px; left: 0;
+            visibility: hidden; font-size: 12px; font-weight: bold;
+        }
+
+        .form-group.error small { visibility: visible; }
+
+        /* --- Buttons --- */
+        .btn-group { display: flex; gap: 15px; margin-top: 30px; }
+
+        button {
+            flex: 1; padding: 12px; border: none; border-radius: 6px;
+            font-size: 16px; cursor: pointer; font-weight: 600;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .btn-submit { background-color: var(--primary-color); color: white; }
+        .btn-submit:hover { background-color: #357abd; }
+
+        .btn-reset { background-color: #95a5a6; color: white; }
+        .btn-reset:hover { background-color: #7f8c8d; }
+
+        /* --- Global Messages --- */
+        .message-box {
+            text-align: center; margin-top: 20px; padding: 10px;
+            border-radius: 6px; display: none; font-weight: bold;
+        }
+        .message-box.success { display: block; background: #d4edda; color: #155724; }
+        .message-box.error { display: block; background: #f8d7da; color: #721c24; }
+
+        @media(max-width: 400px) {
+            .container { padding: 20px; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Create Account</h2>
+    <form id="registrationForm" novalidate>
+        
+        <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" placeholder="John Doe" autocomplete="off">
+            <small>Error message</small>
+        </div>
+
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="johndoe123" autocomplete="off">
+            <small>Error message</small>
+        </div>
+
+        <!-- New College Field -->
+        <div class="form-group">
+            <label for="college">College Name</label>
+            <input type="text" id="college" placeholder="Dhaka College" autocomplete="off">
+            <small>Error message</small>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="john@example.com" autocomplete="off">
+            <small>Error message</small>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">BD Phone Number</label>
+            <input type="tel" id="phone" placeholder="01712345678" autocomplete="off">
+            <small>Error message</small>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="********" autocomplete="off">
+            <small>Error message</small>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" placeholder="********" autocomplete="off">
+            <small>Error message</small>
+        </div>
+
+        <!-- Remember Me Checkbox -->
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="rememberMe">
+            <label for="rememberMe">Remember Me (Username & College)</label>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn-submit">Register</button>
+            <button type="button" class="btn-reset" id="resetBtn">Reset</button>
+        </div>
+    </form>
+
+    <div id="globalMessage" class="message-box"></div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        
+        // --- Configuration: Regex Patterns ---
+        const patterns = {
+            fullName: /^[a-zA-Z\s]{3,30}$/,
+            username: /^[a-zA-Z0-9]{5,15}$/, // No spaces, alphanumeric
+            college: /^[a-zA-Z\s.]{2,50}$/,  // College name validation
+            email: /^([a-z\d\.-]+)@([a-z\d-]+)\.([a-z]{2,8})(\.[a-z]{2,8})?$/,
+            password: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,32}$/,
+            phone: /^(?:\+88|88)?(01[3-9]\d{8})$/
+        };
+
+        // --- Cookie Functions ---
+        
+        function setCookie(cname, cvalue, exdays) {
+            const d = new Date();
+            d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
+            let expires = "expires=" + d.toUTCString();
+            document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
+        }
+
+        function getCookie(cname) {
+            let name = cname + "=";
+            let decodedCookie = decodeURIComponent(document.cookie);
+            let ca = decodedCookie.split(';');
+            for(let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) == ' ') {
+                    c = c.substring(1);
+                }
+                if (c.indexOf(name) == 0) {
+                    return c.substring(name.length, c.length);
+                }
+            }
+            return "";
+        }
+
+        // --- Pre-fill logic on Load ---
+        const savedUser = getCookie("username");
+        const savedCollege = getCookie("college");
+        
+        if(savedUser) {
+            $('#username').val(savedUser);
+            // Optionally validate immediately to show green border
+            validate($('#username'), patterns['username']);
+        }
+        if(savedCollege) {
+            $('#college').val(savedCollege);
+            validate($('#college'), patterns['college']);
+        }
+        if(savedUser || savedCollege) {
+            $('#rememberMe').prop('checked', true);
+        }
+
+
+        // --- Helper Functions ---
+
+        function setSuccess($input) {
+            $input.removeClass('error').addClass('success');
+            $input.closest('.form-group').removeClass('error');
+        }
+
+        function setError($input, message) {
+            $input.removeClass('success').addClass('error');
+            const $parent = $input.closest('.form-group');
+            $parent.addClass('error');
+            $parent.find('small').text(message);
+        }
+
+        function clearStyles($input) {
+            $input.removeClass('success error');
+            $input.closest('.form-group').removeClass('error');
+        }
+
+        // --- Validation Logic ---
+
+        function validate($input, regex) {
+            const val = $input.val();
+            if (regex.test(val)) {
+                setSuccess($input);
+                return true;
+            } else {
+                const id = $input.attr('id');
+                let msg = "Invalid input";
+                
+                if(id === 'fullName') msg = "Name must be alphabet only (3-30 chars)";
+                if(id === 'username') msg = "No spaces allowed, 5-15 alphanumeric chars";
+                if(id === 'college') msg = "Enter a valid college name (2-50 chars)";
+                if(id === 'email') msg = "Enter a valid email address";
+                if(id === 'password') msg = "8-32 chars, 1 Uppercase, 1 Lowercase, 1 Number, 1 Special";
+                if(id === 'phone') msg = "Invalid BD Number (e.g., 017xxxxxxxx)";
+
+                setError($input, msg);
+                return false;
+            }
+        }
+
+        function validateConfirmPassword() {
+            const $confirm = $('#confirmPassword');
+            const $pass = $('#password');
+            
+            if ($confirm.val() === '') {
+                setError($confirm, "Please confirm your password");
+                return false;
+            } else if ($confirm.val() !== $pass.val()) {
+                setError($confirm, "Passwords do not match");
+                return false;
+            } else {
+                setSuccess($confirm);
+                return true;
+            }
+        }
+
+        // --- Event Listeners (jQuery) ---
+
+        $('input:not([type="checkbox"])').each(function() {
+            const $this = $(this);
+
+            $this.on('input', function() {
+                const id = $this.attr('id');
+
+                if (id === 'confirmPassword') {
+                    validateConfirmPassword();
+                } 
+                else if (patterns[id]) {
+                    validate($this, patterns[id]);
+                }
+
+                if (id === 'password' && $('#confirmPassword').val() !== '') {
+                    validateConfirmPassword();
+                }
+            });
+
+            $this.on('blur', function() {
+                if ($this.val() === '') {
+                    setError($this, "This field is required");
+                }
+            });
+        });
+
+        // 4. Submit Event
+        $('#registrationForm').on('submit', function(e) {
+            e.preventDefault();
+            let isFormValid = true;
+            const $messageBox = $('#globalMessage');
+
+            // Iterate over all inputs to validate
+            $('input:not([type="checkbox"])').each(function() {
+                const $this = $(this);
+                const id = $this.attr('id');
+
+                if (id === 'confirmPassword') {
+                    if (!validateConfirmPassword()) isFormValid = false;
+                } else if (patterns[id]) {
+                    if (!validate($this, patterns[id])) isFormValid = false;
+                }
+            });
+
+            if (isFormValid) {
+                // Handle Cookies
+                if ($('#rememberMe').is(':checked')) {
+                    setCookie("username", $('#username').val(), 7); // 7 days
+                    setCookie("college", $('#college').val(), 7);
+                } else {
+                    // Optionally clear cookies if unchecked
+                    setCookie("username", "", -1);
+                    setCookie("college", "", -1);
+                }
+
+                $messageBox
+                    .removeClass('error')
+                    .addClass('success')
+                    .text("Registration Successful! User info stored.")
+                    .fadeIn();
+            } else {
+                $messageBox
+                    .removeClass('success')
+                    .addClass('error')
+                    .text("Please correct the errors above.")
+                    .fadeIn();
+            }
+        });
+
+        // 5. Reset Button
+        $('#resetBtn').on('click', function() {
+            $('#registrationForm')[0].reset();
+            $('input').each(function() { clearStyles($(this)); });
+            $('#globalMessage').hide().removeClass('success error').text('');
+        });
+
+    });
+</script>
+
+</body>
+</html>
